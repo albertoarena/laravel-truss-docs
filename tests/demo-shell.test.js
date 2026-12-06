@@ -150,6 +150,26 @@ describe('demo shells carry the controls the shipped frontend binds to', () => {
     }
   })
 
+  it('declares the Cmd-K shortcut on the combobox, as the package view does', () => {
+    // truss.js binds the shortcut on every page; the attribute is what lets a
+    // screen reader announce it, and only the markup can carry it.
+    for (const { path, html } of SHELLS) {
+      expect(html, path).toMatch(/id="truss-focus"[^>]*aria-keyshortcuts="Meta\+K Control\+K"/s)
+    }
+  })
+
+  it('loads Mermaid deferred, so it no longer blocks the first paint', () => {
+    // Deferred scripts run before module scripts, in document order, so
+    // truss.js still finds window.mermaid. An inline classic script reading it
+    // at parse time would not, which is why none may.
+    for (const { path, html } of SHELLS) {
+      expect(html, path).toMatch(/<script defer src="[./]*assets\/vendor\/mermaid\.min\.js">/)
+      for (const [, body] of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="module")[^>]*>([\s\S]*?)<\/script>/g)) {
+        expect(body.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), path).not.toMatch(/\bmermaid\./)
+      }
+    }
+  })
+
   it('labels the combobox with a real label element', () => {
     // The other fields wrap their control in a <label>; a combobox cannot, since
     // the listbox would sit inside the label too, so it needs an explicit for=.

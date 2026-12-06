@@ -28,6 +28,8 @@ From v1.9.0 the Focus control is a **searchable picker**: type part of a table n
 
 The picker is fully operable from the keyboard. Arrow keys move through the list, **Home** and **End** jump to its ends, **Enter** commits the highlighted table, **Escape** closes the list and puts back the table you had focused, and **Tab** moves on without committing a half-typed name. Screen readers hear the number of matches as you type. See [Accessibility](/guides/accessibility/).
 
+From v1.16.1, press **Cmd-K** (**Ctrl-K** on Windows and Linux) to jump to the picker from anywhere on the page, including from inside the Filter box. The list opens ready to type into, and any name already in the box is selected so that typing replaces it. On a narrow toolbar, where the picker is folded behind the `⋯` button, the shortcut opens that panel first.
+
 Typing a name that does not exist focuses nothing: the box reverts when you leave it, rather than quietly focusing the wrong table.
 
 Focus and filter **compose**: focus operates on whatever the filter left in, so you can filter to a group of tables and then focus within it.

@@ -65,10 +65,11 @@ describe('roadmap data', () => {
     expect(manual.issueUrl).toBe('https://github.com/albertoarena/laravel-truss/issues/2')
   })
 
-  it('files the community-requested dependency slimming under wishlist, linked to issue #45', () => {
+  it('ships the community-requested dependency slimming in v1.16.1, linked to issue #45', () => {
     const deps = ALL.find((i) => /dependenc/i.test(i.title))
     expect(deps, 'dependency item exists').toBeTruthy()
-    expect(deps.status).toBe('wishlist')
+    expect(deps.status).toBe('shipped')
+    expect(deps.version).toBe('v1.16.1')
     expect(deps.tag).toBe('community requested')
     expect(deps.issueUrl).toBe('https://github.com/albertoarena/laravel-truss/issues/45')
     // A roadmap card shares the concept, not the plan. It should describe what
@@ -203,10 +204,26 @@ describe('roadmap data', () => {
     expect(mermaid.issueUrl).toBe('https://github.com/albertoarena/laravel-truss/issues/94')
   })
 
-  it('files the three v1.16.0 doctor rules first among shipped, leaving the rest approved', () => {
+  it('files the v1.16.1 cards first among shipped, ahead of v1.16.0', () => {
     const shipped = SECTIONS.find((s) => s.status === 'shipped').items
-    expect(shipped[0].title).toBe('Schema doctor: three new rules')
-    expect(shipped[0].version).toBe('v1.16.0')
+    expect(shipped.slice(0, 2).map((i) => i.version)).toEqual(['v1.16.1', 'v1.16.1'])
+    expect(shipped[2].version).toBe('v1.16.0')
+  })
+
+  it('splits large-schema navigation: the Cmd-K jump shipped in v1.16.1, the rest still exploring', () => {
+    const cmdK = ALL.find((i) => /Cmd-K/.test(i.title))
+    expect(cmdK, 'Cmd-K card exists').toBeTruthy()
+    expect(cmdK.status).toBe('shipped')
+    expect(cmdK.version).toBe('v1.16.1')
+    const nav = ALL.find((i) => i.title === 'Large-schema navigation')
+    expect(nav.status).toBe('exploring')
+    expect(nav.blurb).not.toMatch(/Cmd-K/)
+  })
+
+  it('files the three v1.16.0 doctor rules as shipped, leaving the rest approved', () => {
+    const rules = ALL.find((i) => i.title === 'Schema doctor: three new rules')
+    expect(rules.status).toBe('shipped')
+    expect(rules.version).toBe('v1.16.0')
     const more = ALL.find((i) => i.title === 'Schema doctor: more rules')
     expect(more.status).toBe('approved')
     expect(more.version).toBeUndefined()
