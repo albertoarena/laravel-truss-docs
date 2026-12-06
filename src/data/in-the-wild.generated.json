@@ -315,5 +315,24 @@
         "url": "https://www.linkedin.com/feed/update/urn:li:activity:7515289920257568768/?dashCommentUrn=urn%3Ali%3Afsd_comment%3A%287515304052809900032%2Curn%3Ali%3Aactivity%3A7515289920257568768%29",
         "date": "2026-10-12",
         "basis": "public-post"
+    },
+    {
+        "kind": "community",
+        "quote": "Alberto Arena's work was selected for the XERJ Corpus Hub, the open reference memory AI coding agents search before they write code.",
+        "contribution": "Picked the Truss commit that exports the whole diagram as one HTML file, as a worked example for AI agents.",
+        "author": "XERJ",
+        "source": "XERJ Corpus Hub",
+        "url": "https://hub.xerj.org/contributors/albertoarena",
+        "date": "2026-10-28",
+        "basis": "public-post"
+    },
+    {
+        "kind": "community",
+        "quote": "Truss, built by @alberto_arena, gives you a live, zoomable ER diagram of your Laravel app's real database schema.",
+        "author": "River",
+        "source": "X",
+        "url": "https://x.com/River008647/status/2128421492719321580",
+        "date": "2026-12-03",
+        "basis": "public-post"
     }
 ]
