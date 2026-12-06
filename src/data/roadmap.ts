@@ -186,6 +186,15 @@ export const SECTIONS: RoadmapSection[] = [
           'Design a Truss theme in the browser against a live preview, then copy the config block. It uses the same settings as the package, so the result matches exactly.',
       },
       {
+        title: 'Lighthouse CI',
+        status: 'shipped',
+        tag: 'docs-site',
+        tryUrl: '/guides/accessibility/',
+        linkLabel: 'Read the docs',
+        blurb:
+          'Every change to this site now runs Lighthouse on the demo and the docs, in light and dark mode. A drop in accessibility or performance fails the change before it goes live.',
+      },
+      {
         title: 'Schema export for CI and tooling',
         status: 'shipped',
         version: 'v1.6.0',
@@ -248,13 +257,6 @@ export const SECTIONS: RoadmapSection[] = [
         status: 'approved',
         blurb:
           'More doctor rules for problems a migration file cannot show you, such as a foreign key the database quietly ignores. Each rule is tested on real applications first, to keep false alarms low.',
-      },
-      {
-        title: 'Lighthouse CI',
-        status: 'approved',
-        tag: 'docs-site',
-        blurb:
-          'Automated Lighthouse checks in CI for this site and the live demo, in light and dark mode, so a drop in performance or accessibility fails the build.',
       },
     ],
   },

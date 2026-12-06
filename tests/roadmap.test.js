@@ -325,14 +325,16 @@ describe('try-it links', () => {
     // The demo and the theme builder are tried in a browser. Something you have
     // to install is not, so the Filament plugin, the binary and its Homebrew tap
     // link to their documentation under their own label rather than promising
-    // a hands-on the destination cannot give. Everything else keeps the default.
-    const installed = (i) => /filament|standalone binary/i.test(i.title)
-    for (const item of withTry.filter(installed)) {
+    // a hands-on the destination cannot give. Lighthouse CI is a check on pull
+    // requests, with nothing to try, so it links to the guide that describes
+    // it. Everything else keeps the default.
+    const toDocs = (i) => /filament|standalone binary|lighthouse/i.test(i.title)
+    for (const item of withTry.filter(toDocs)) {
       expect(item.linkLabel, item.title).toBe('Read the docs')
     }
-    expect(withTry.filter(installed).length).toBe(3)
+    expect(withTry.filter(toDocs).length).toBe(4)
 
-    for (const item of withTry.filter((i) => !installed(i))) {
+    for (const item of withTry.filter((i) => !toDocs(i))) {
       expect(item.linkLabel, `${item.title} should use the default label`).toBeUndefined()
     }
   })
