@@ -22,7 +22,7 @@ Three things inside the rendered diagram announce themselves as buttons: a **tab
 - **Escape** closes the open menu and **returns focus to whatever opened it**, so you are never dropped at the top of the document. Focus is handed back the same way after you run an action from the menu.
 - Each trigger has a **visible focus ring**. It is an outline rather than a change of colour, since hover already uses colour and telling two colours apart is exactly what some users cannot do.
 
-The Focus picker is a combobox with its own keyboard model, described in [Focus and filter](/guides/focus-and-filter/#searching-for-a-table).
+The Focus picker is a combobox with its own keyboard model, described in [Focus and filter](/guides/focus-and-filter/#searching-for-a-table). From v1.16.1, **Cmd-K** (**Ctrl-K** on Windows and Linux) moves focus to it from anywhere on the page, and the input declares the shortcut with `aria-keyshortcuts` so screen readers can announce it. If you published the dashboard view, republish it to get the attribute. The shortcut itself works either way.
 
 ## Screen readers
 
