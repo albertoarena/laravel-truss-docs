@@ -18,3 +18,7 @@ AGENTS.local.md
 # Playwright's run artefacts. The spec itself is committed; these are not.
 test-results/
 playwright-report/
+
+# Lighthouse CI run artefacts.
+.lighthouseci/
+lighthouse-report/
