@@ -37,6 +37,7 @@ Automated and manual, because neither alone is enough.
 - **axe-core** scans the dashboard and its overlays against the WCAG 2.2 AA rule tags in the browser suite, as its own CI step on every push. A failure names the offending element, not just the rule.
 - **Keyboard specs** cover activating each trigger by key, focus returning on Escape and after a menu action, and the whole state machine of the Focus picker.
 - **Contrast ratios are computed in a unit test** from the shipped theme tokens, with no browser involved.
+- **Lighthouse** audits the demo on every pull request to this site, in light and dark mode, as a median of three runs. The demo must score 1 for accessibility, or the pull request fails.
 - A **manual pass** with VoiceOver in Safari, axe DevTools in light and dark, 200 percent browser zoom, the narrow layout where the toolbar folds behind the `⋯` button, and a real phone. It found four defects the automated checks could not, including a match highlight that failed contrast at 4.10:1 and focus being dropped after a menu action.
 
 ## What is not covered yet
