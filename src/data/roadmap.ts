@@ -58,6 +58,22 @@ export const SECTIONS: RoadmapSection[] = [
     blurb: 'Recent releases. The project moves.',
     items: [
       {
+        title: 'Cmd-K keyboard shortcut',
+        status: 'shipped',
+        version: 'v1.16.1',
+        blurb:
+          'Press Cmd-K, or Ctrl-K on Windows and Linux, to reach the Focus picker from anywhere on the page. Finding one table in a hundred no longer starts with the mouse.',
+      },
+      {
+        title: 'Fewer dependencies',
+        status: 'shipped',
+        version: 'v1.16.1',
+        tag: 'community requested',
+        issueUrl: `${REPO}/issues/45`,
+        blurb:
+          'Truss no longer installs a helper package it could do without. One less package in your vendor directory, and one less thing to wait for when Laravel releases a new version.',
+      },
+      {
         title: 'Schema doctor: three new rules',
         status: 'shipped',
         version: 'v1.16.0',
@@ -278,7 +294,7 @@ export const SECTIONS: RoadmapSection[] = [
         title: 'Large-schema navigation',
         status: 'exploring',
         blurb:
-          'Saved views, domain grouping, and a Cmd-K jump so a hundred-table schema stays navigable.',
+          'Saved views and domain grouping, so a hundred-table schema stays navigable.',
       },
       {
         title: 'Tenant-aware snapshot caching',
@@ -308,14 +324,6 @@ export const SECTIONS: RoadmapSection[] = [
         status: 'wishlist',
         blurb:
           'An iframe embed of a focused diagram, to drop a live schema view into a wiki or an internal portal.',
-      },
-      {
-        title: 'Fewer dependencies',
-        status: 'wishlist',
-        tag: 'community requested',
-        issueUrl: `${REPO}/issues/45`,
-        blurb:
-          'Truss installs one small helper package it could do without. Removing it means one less package in your vendor directory, and one less thing to wait for when Laravel releases a new version.',
       },
     ],
   },
