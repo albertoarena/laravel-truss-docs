@@ -28,7 +28,7 @@
           href="../../assets/ibm-plex-mono-400.woff2" crossorigin>
 
     <link rel="stylesheet" href="../../assets/truss.css">
-    <script src="../../assets/vendor/mermaid.min.js"></script>
+    <script defer src="../../assets/vendor/mermaid.min.js"></script>
 
     <!-- A site bar and two thin strips around the app, so the page belongs to
          trussphp.com and says whose schema this is. They reuse the app's own
@@ -541,7 +541,7 @@
                      control the page exists to show working. -->
                 <div class="truss-field truss-combo">
                     <label class="truss-field-label" for="truss-focus">Focus</label>
-                    <input id="truss-focus" type="text" role="combobox" autocomplete="off"
+                    <input id="truss-focus" type="text" role="combobox" autocomplete="off" aria-keyshortcuts="Meta+K Control+K"
                            aria-expanded="false" aria-controls="truss-focus-list"
                            aria-autocomplete="list" placeholder="none">
                     <ul class="truss-combo-list" id="truss-focus-list" role="listbox"
