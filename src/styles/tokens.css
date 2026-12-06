@@ -3,17 +3,15 @@
    truss.css), so the site, the app, and the brand all agree. Imported by both
    SiteLayout.astro and Starlight's customCss.
 
-   Two deliberate divergences from the package, both for WCAG AA, both to be
-   reconciled when the package does its own contrast pass:
+   --truss-muted matches the package's --bp-muted (#56698a) since v1.16.1, at
+   4.9:1 on the page background. The site moved first: the old package value,
+   #5f7396, measured 4.24:1, under the 4.5:1 that 1.4.3 asks of body text.
 
-   - --truss-muted is #56698a here against the package's #5f7396 (--bp-muted).
-     The package value measures 4.24:1 on the page background, under the 4.5:1
-     the AA text rule asks for, and the docs nav sat at 4.47:1 on the nav
-     surface. Failing by three hundredths is still failing.
-   - --truss-line-strong has no package equivalent yet. --truss-line is a pale
-     hairline (about 1.4:1) which is fine for decoration but not for the visible
-     boundary of a control, where 1.4.11 wants 3:1. Interactive borders use the
-     strong token; table rules, aside frames and code frames keep the hairline.
+   One deliberate divergence remains, for contrast: --truss-line-strong has no
+   package equivalent yet. --truss-line is a pale hairline (about 1.4:1) which
+   is fine for decoration but not for the visible boundary of a control, where
+   1.4.11 wants 3:1. Interactive borders use the strong token; table rules,
+   aside frames and code frames keep the hairline.
 
    Contrast for every pair below is asserted in tests/palette-contrast.test.js,
    so a nudge by eye that breaks AA fails the build rather than shipping. */

@@ -107,3 +107,24 @@ describe('the palette is written out consistently', () => {
     }
   })
 })
+
+// The theme builder starts from the package's own defaults, written out as a
+// literal in its page. Until v1.16.1 the light muted default was #5f7396, the
+// package value that measured 4.24:1, so the builder handed every host a
+// starting palette under 4.5:1. The literal can drift from the package
+// without any other test noticing.
+describe('theme builder defaults', () => {
+  const page = readFileSync(fileURLToPath(new URL('../public/theme-builder/index.html', import.meta.url)), 'utf8')
+  const preset = (theme) => {
+    const m = page.match(new RegExp(`${theme}:\\s*\\{([^}]*)\\}`))
+    if (!m) throw new Error(`Could not find the ${theme} preset in the theme builder`)
+    return Object.fromEntries([...m[1].matchAll(/'([\w-]+)':\s*'([^']+)'/g)].map(([, k, v]) => [k, v]))
+  }
+
+  it.each(['light', 'dark'])('reads muted text on every %s surface at 4.5:1 or better', (theme) => {
+    const p = preset(theme)
+    for (const surface of ['background', 'surface', 'surface-alt']) {
+      expect(contrast(p.muted, p[surface]), `${theme} muted on ${surface}`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+})
