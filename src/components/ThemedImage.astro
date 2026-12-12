@@ -82,8 +82,11 @@ const full = { light: light.src, dark: dark.src }
 </figure>
 
 <style>
+  /* The top matches Starlight's 1rem between blocks. Before Astro 7 that rule
+     outranked this one and gave the gap. Starlight's styles now sit in a
+     cascade layer, so this rule wins and must give the same value. */
   .themed-image {
-    margin: 1.5rem 0;
+    margin: 1rem 0 1.5rem;
   }
 
   /* Each variant is an anchor to its own full-resolution file, so the block
