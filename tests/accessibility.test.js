@@ -173,3 +173,25 @@ describe('the version pill', () => {
     expect(pill, 'no middle-dot separators as text').not.toContain('·')
   })
 })
+
+describe('text', () => {
+  // Astro 7 changed compressHTML to 'jsx', which drops the space before an
+  // inline element that starts a new source line. Nothing failed, and the live
+  // site read "GitHubkeeps" and "the<a>roadmap</a>". The badges were worse: the
+  // gap looked right after a CSS margin, but a screen reader read "demoLive".
+  it('keeps the space before an inline element on a new source line', () => {
+    const landing = pages.find((p) => p.name === 'index.html').html
+    expect(landing).toMatch(/<\/a>\s+or a star on/)
+    expect(landing).toMatch(/<\/a>\s+keeps it moving/)
+  })
+
+  it('separates every sidebar badge from its label with a space', () => {
+    const glued = []
+    for (const { name, html } of pages) {
+      for (const match of html.matchAll(/<\/span>(\s*)<span class="sl-badge/g)) {
+        if (match[1] === '') glued.push(name)
+      }
+    }
+    expect([...new Set(glued)]).toEqual([])
+  })
+})
