@@ -144,11 +144,6 @@ body {
   letter-spacing: 0.12em;
   color: var(--truss-muted);
 }
-/* Astro 7 no longer emits the whitespace between a sidebar label and its badge,
-   which was the only gap between them. */
-.sidebar .sl-badge {
-  margin-inline-start: 0.5em;
-}
 .sidebar a[aria-current='page'] {
   background: var(--truss-entity-even);
   color: var(--sl-color-text-accent);

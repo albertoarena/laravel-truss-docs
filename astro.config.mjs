@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
+import { unified } from '@astrojs/markdown-remark'
 import { consentSnippet } from './scripts/consent-snippet.mjs'
 import { DEMO_APPS, appPageFile, APP_ASSET_TOKEN } from './scripts/demo-apps.mjs'
 import { STATIC_PAGES, metaTags, injectMeta } from './scripts/static-page-meta.mjs'
@@ -330,6 +331,10 @@ const COVER = cardOf(DEFAULT_COVER, { site: `${SITE}/`, base: BASE })
 export default defineConfig({
   site: SITE,
   base: BASE || undefined,
+  // Astro 7 defaults to 'jsx', which drops the space before an inline element
+  // that starts a new source line. The live site read "GitHubkeeps" and every
+  // sidebar badge read "demoLive" to a screen reader. true keeps that space.
+  compressHTML: true,
   integrations: [
     starlight({
       title: 'Laravel Truss',
@@ -525,7 +530,8 @@ export default defineConfig({
     staticPageMeta(),
     staticPageSitemap(),
   ],
+  // Named explicitly: the Astro 7 default processor ignores rehype plugins.
   markdown: {
-    rehypePlugins: [rehypeScrollableTables],
+    processor: unified({ rehypePlugins: [rehypeScrollableTables] }),
   },
 })
