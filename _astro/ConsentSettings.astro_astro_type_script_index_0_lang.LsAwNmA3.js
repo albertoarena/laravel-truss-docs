@@ -1,0 +1,1 @@
+import{i as e}from"./consent.Cs-bYVQ2.js";for(let t of document.querySelectorAll(`[data-consent-reset]`))t.addEventListener(`click`,()=>{let t=(()=>{try{return window.localStorage}catch{return}})();e(t),window.location.reload()});
