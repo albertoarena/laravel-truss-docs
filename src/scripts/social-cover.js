@@ -8,9 +8,9 @@
  * dashboard answered a question nobody in that audience had asked, so the
  * section carries the plugin's own listing art instead.
  *
- * Keyed on the collection id rather than the URL, so the rule is stated in the
- * same terms as sectionOf() in llms-txt.js and survives a SITE_BASE that puts
- * the site on a subpath. Ids keep their extension: "filament/index.mdx".
+ * Keyed on the source id (sourceIdOf() in llms-txt.js) rather than the URL, so
+ * the rule is stated in the same terms as sectionOf() and survives a SITE_BASE
+ * that puts the site on a subpath. Ids keep their extension: "filament/index.mdx".
  *
  * The cards themselves live in public/ and are shipped, not built: the default
  * one by hand, the Filament one by scripts/make-filament-cover.mjs.

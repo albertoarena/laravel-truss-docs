@@ -41,10 +41,21 @@ export function sectionOf(id) {
   return SECTIONS.find((section) => section.dir === dir)?.heading ?? 'Optional'
 }
 
+/**
+ * A page's path inside src/content/docs, extension included: "filament/index.mdx".
+ *
+ * Every helper here and in social-cover.js keys on this, not on entry.id. Since
+ * Starlight moved to the content layer loader, the id is the slug: "filament"
+ * for the section landing page, the same shape as a top-level "privacy.mdx". The
+ * two cannot be told apart from the id, and on the upgrade /filament/ fell out of
+ * its section in llms.txt, out of llms-full.txt and lost its Filament card.
+ */
+export const sourceIdOf = (entry) => entry.filePath.replace(/^(.*\/)?src\/content\/docs\//, '')
+
 const ORDER = [...SECTIONS.map((section) => section.heading), 'Optional']
 
 /**
- * Collection ids keep the source extension: "guides/theming.mdx". The route does
+ * Source ids keep the extension: "guides/theming.mdx". The route does
  * not. Left in, every URL in this file pointed at a 404.
  *
  * A section landing page is written as "filament/index.mdx" and Starlight serves
@@ -63,12 +74,12 @@ export function groupIntoSections(site, entries) {
   const byHeading = new Map()
 
   for (const entry of entries) {
-    const heading = sectionOf(entry.id)
+    const heading = sectionOf(sourceIdOf(entry))
     if (!byHeading.has(heading)) byHeading.set(heading, [])
     byHeading.get(heading).push({
       title: entry.data.title,
       description: entry.data.description,
-      url: `${site}/${routeIdOf(entry.id)}/`,
+      url: `${site}/${routeIdOf(sourceIdOf(entry))}/`,
     })
   }
 
