@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # The workflow actions. One grouped PR for all of them.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+
+  # The site dependencies. Minor and patch bumps are grouped into one PR; a
+  # major opens on its own, so a framework upgrade is reviewed by itself.
+  # Starlight is still on 0.x, where a minor bump can break the build, so it is
+  # excluded from the group and always opens on its own.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          - '@astrojs/starlight'
