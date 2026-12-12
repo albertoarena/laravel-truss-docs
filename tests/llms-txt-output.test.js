@@ -62,6 +62,14 @@ describe('llms.txt', () => {
     expect(notIndexed).toEqual([])
   })
 
+  it('lists a section landing page under its own section, not Optional', () => {
+    // Every route test above passed on the Astro 7 upgrade while /filament/ sat
+    // under Optional and was missing from llms-full.txt.
+    const filament = read('llms.txt').split('\n## ').find((s) => s.startsWith('Filament panel\n'))
+    expect(filament).toContain(`(${SITE}/filament/)`)
+    expect(read('llms-full.txt')).toContain(`Source: ${SITE}/filament/\n`)
+  })
+
   it('opens with one H1 and a blockquote, as the format requires', () => {
     const lines = read('llms.txt').split('\n')
     expect(lines[0]).toBe('# Laravel Truss')

@@ -19,7 +19,7 @@
 import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
 
-import { renderLlmsFullTxt, sectionOf, routeIdOf } from '../scripts/llms-txt.js'
+import { renderLlmsFullTxt, sectionOf, routeIdOf, sourceIdOf } from '../scripts/llms-txt.js'
 import { PACKAGE_NAME } from '../config/package.js'
 
 const SUMMARY =
@@ -29,15 +29,15 @@ export const GET: APIRoute = async ({ site }) => {
   const origin = (site ?? new URL('https://trussphp.com')).origin
 
   const entries = (await getCollection('docs'))
-    .filter((entry) => sectionOf(entry.id) !== 'Optional')
-    .sort((a, b) => a.id.localeCompare(b.id))
+    .filter((entry) => sectionOf(sourceIdOf(entry)) !== 'Optional')
+    .sort((a, b) => sourceIdOf(a).localeCompare(sourceIdOf(b)))
 
   const body = renderLlmsFullTxt({
     title: PACKAGE_NAME,
     summary: SUMMARY,
     pages: entries.map((entry) => ({
       title: entry.data.title,
-      url: `${origin}/${routeIdOf(entry.id)}/`,
+      url: `${origin}/${routeIdOf(sourceIdOf(entry))}/`,
       body: entry.body ?? '',
     })),
   })

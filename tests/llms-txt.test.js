@@ -18,7 +18,13 @@ import {
 //
 // Generated rather than hand-maintained, so a new docs page cannot be forgotten.
 
-const entry = (id, title, description) => ({ id, data: { title, description } })
+// Shaped like a content layer entry: the id is the slug, the source path is in
+// filePath, and the helpers read the latter (see sourceIdOf).
+const entry = (path, title, description) => ({
+  id: path.replace(/\.mdx?$/, '').replace(/\/index$/, ''),
+  filePath: `src/content/docs/${path}`,
+  data: { title, description },
+})
 
 describe('sectionOf', () => {
   it('places a page by its top directory', () => {
@@ -108,6 +114,16 @@ describe('groupIntoSections', () => {
       entry('guides/theming.mdx', 'Theming', 'Match the app'),
     ])
     expect(withExtensions[0].links[0].url).toBe('https://trussphp.com/guides/theming/')
+  })
+
+  it('keeps a section landing page in its section', () => {
+    // The content layer gives "filament/index.mdx" the id "filament", the same
+    // shape as a top-level page. Keyed on that, /filament/ landed in Optional.
+    const filament = groupIntoSections('https://trussphp.com', [
+      entry('filament/index.mdx', 'Filament panel', 'The panel page'),
+    ])
+    expect(filament[0].heading).toBe('Filament panel')
+    expect(filament[0].links[0].url).toBe('https://trussphp.com/filament/')
   })
 
   it('keeps every entry it was given', () => {

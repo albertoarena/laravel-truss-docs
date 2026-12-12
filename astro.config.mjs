@@ -412,9 +412,9 @@ export default defineConfig({
 })();`,
         },
       ],
-      social: {
-        github: 'https://github.com/albertoarena/laravel-truss',
-      },
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/albertoarena/laravel-truss' },
+      ],
       editLink: {
         baseUrl: 'https://github.com/albertoarena/laravel-truss-docs/edit/main/',
       },
@@ -423,6 +423,11 @@ export default defineConfig({
       // date, which reads as a site-wide freshness claim that is simply untrue.
       // See fetch-depth in .github/workflows.
       lastUpdated: true,
+      // Off since the Starlight 0.43 upgrade, which turned on an anchor link
+      // beside every heading. A prose link to a section then sits right next to
+      // the heading's own link to the same place, which the accessibility suite
+      // rejects. A dependency bump should not redesign the headings either.
+      markdown: { headingLinks: false },
       // Supplies the FAQ page's table of contents, which Starlight cannot
       // derive because those headings are rendered by a component.
       routeMiddleware: './src/starlightRouteData.ts',

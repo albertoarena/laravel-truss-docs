@@ -13,6 +13,7 @@
 import Default from '@astrojs/starlight/components/Head.astro'
 
 import { cardOfPage } from '../../scripts/social-cover.js'
+import { sourceIdOf } from '../../scripts/llms-txt.js'
 import {
   graph,
   personNode,
@@ -41,7 +42,7 @@ const url = new URL(pathname, `${site}/`).href
 // and the declared size from the same function, so neither can be set without the
 // other: the two cards this site ships are different sizes, and the constant all
 // three used to carry was right for one of them.
-const cover = cardOfPage(entry.id, {
+const cover = cardOfPage(sourceIdOf(entry), {
   site: `${site}/`,
   base: import.meta.env.BASE_URL.replace(/\/$/, ''),
 })

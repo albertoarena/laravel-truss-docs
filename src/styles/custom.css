@@ -25,7 +25,10 @@
   line-height: 1.75;
 }
 
-.sl-markdown-content pre {
+/* Not inside Expressive Code, which draws its own frame. Since Starlight moved
+   its styles into cascade layers this unlayered rule outranks them, and on a
+   code block it put a second rounded border under the title bar. */
+.sl-markdown-content pre:not(.expressive-code pre) {
   border-radius: 0.5rem;
   border: 1px solid var(--sl-color-gray-5);
 }
@@ -140,6 +143,11 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--truss-muted);
+}
+/* Astro 7 no longer emits the whitespace between a sidebar label and its badge,
+   which was the only gap between them. */
+.sidebar .sl-badge {
+  margin-inline-start: 0.5em;
 }
 .sidebar a[aria-current='page'] {
   background: var(--truss-entity-even);
