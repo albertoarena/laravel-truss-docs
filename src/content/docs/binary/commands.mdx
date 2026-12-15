@@ -59,7 +59,7 @@ The same as the artisan commands, which is what makes the binary safe to put in 
 | --- | --- |
 | `0` | Clean: the command ran and found nothing to fail on |
 | `1` | `doctor` found something at the `--fail-on` level, or `export --check` found drift |
-| `2` | **Anything else**: a bad connection string, an unreachable host, a refused user name or password, a database name the server does not have, a SQLite file that is not there, a schema that cannot be read, a malformed suppression file, an unknown command or option, a PHP older than 8.2 |
+| `2` | **Anything else**: a bad connection string, an unreachable host, a refused user name or password, a database name the server does not have, a SQLite file that is not there, a schema that cannot be read, a malformed suppression file, `--suppressions` on an export that is not `html`, an unknown command or option, a PHP older than 8.2 |
 
 A `2` never means your schema has a problem. An unreachable host can never be mistaken for a schema with findings, so a CI step that fails on `1` and on `2` tells you which it was.
 
@@ -96,7 +96,7 @@ truss export --format=html --output=schema.html
 | `--mermaid` | `html` only: `inline` (self-contained, the default) or `cdn` (a small file that needs a network to render) |
 | `--output` | Write to this file instead of stdout. Required for `html` |
 | `--check` | Compare against `--output` and exit `1` if it would change. Writes nothing |
-| `--suppressions` | `html` only: the doctor [suppression file](/guides/schema-doctor/#accepting-known-findings) for the health panel. The default is `truss-doctor-ignore.json` in the working directory |
+| `--suppressions` | `html` only: the doctor [suppression file](/guides/schema-doctor/#accepting-known-findings) for the health panel. The default is `truss-doctor-ignore.json` in the working directory. With any other format, the command exits `2` |
 
 `--check` is the drift check for CI: commit an export, and the build fails when the database no longer matches it.
 
@@ -126,10 +126,10 @@ truss doctor --generate-suppressions
 | `--format` | `console` (the default), `json`, `github` or `junit`. See [In CI](/guides/schema-doctor/#in-ci) |
 | `--fail-on` | The lowest severity that exits `1`: `error` (the default), `warning`, `info` or `never` |
 | `--suppressions` | The [suppression file](/guides/schema-doctor/#accepting-known-findings). The default is `truss-doctor-ignore.json` in the working directory |
-| `--generate-suppressions` | Accept every current finding in the suppression file, and exit `0` |
+| `--generate-suppressions` | Accept every current finding in the suppression file, and exit `0`. Exit `2` when the file cannot be written |
 | `--review-suppressions` | Report each entry as live, inactive, stale or not compared. Exit `1` only when an entry is stale |
 
-The suppression file works as it does with artisan. An entry matches a finding by rule code, table and column, and not by connection name. It records its driver and applies only on that driver. The binary never records a connection in an entry. A malformed file stops `truss doctor` and `truss export --format=html` with exit code `2`.
+The suppression file works as it does with artisan. An entry matches a finding by rule code, table and column, and not by connection name. It records its driver and applies only on that driver. The binary never records a connection in an entry. A malformed file stops `truss doctor` and `truss export --format=html` with exit code `2`. `--generate-suppressions` and `--review-suppressions` also exit `2` with any `--format` other than `console`, and when you use them together.
 
 ## `truss diff`
 

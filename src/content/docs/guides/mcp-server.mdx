@@ -62,7 +62,7 @@ The server exposes five tools and one resource, all read-only and structure only
 | `describe_table` | One table's columns, primary key, indexes, foreign keys, and annotations |
 | `get_schema` | The whole structure in any format (`dbml`, `json`, `csv`, `markdown`, `mermaid`, `llm`), optionally compact or limited to some tables |
 | `focus_table` | A table and its foreign-key neighbourhood, out to a given depth |
-| `get_structural_review` | The deterministic `truss:doctor` findings for the schema. When the [suppression file](/guides/schema-doctor/#accepting-known-findings) accepts findings, a `note` says how many, and that they still exist in the schema |
+| `get_structural_review` | The deterministic `truss:doctor` findings for the schema. When a [suppression file](/guides/schema-doctor/#accepting-known-findings) is loaded, a `note` says how many findings it accepts, also when the number is 0, and that they still exist in the schema. When the file cannot be read, the `note` says so |
 
 The resource `truss://schema` is the "read the whole thing" convenience: the entire structure as one compact, annotated document.
 

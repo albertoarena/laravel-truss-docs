@@ -45,7 +45,7 @@ php artisan truss:doctor --format=junit    # JUnit XML for a CI test report
 
 Writes one GitHub Actions annotation for each finding. An `error` finding is an error annotation, a `warning` finding is a warning annotation, and an `info` finding is a notice. The annotations show on the workflow run and in the pull request checks. An annotation names no file and no line, because a schema finding has neither.
 
-GitHub documents a limit of 10 error annotations and 10 warning annotations in each step. When a run has more than 10 findings of one severity, the output ends with a plain line that gives the real counts.
+GitHub documents a limit of 10 error annotations and 10 warning annotations in each step. When a run has more than 10 findings of one severity, the output adds a plain line after the annotations that gives the real counts.
 
 Inside GitHub Actions, where `GITHUB_STEP_SUMMARY` is set, every finding also goes to the job summary as a table. The annotation limit does not apply to the job summary. Truss stops the table before GitHub's 1 MiB summary limit, and then says to run `--format=console` for the full list. No other format writes the job summary. If Truss cannot write the summary, it prints a warning and the exit code does not change.
 
@@ -53,7 +53,7 @@ Inside GitHub Actions, where `GITHUB_STEP_SUMMARY` is set, every finding also go
 
 Writes a JUnit XML report, which CI systems can show as a test report:
 
-- One test suite for each connection, with the connection name.
+- One test suite for the run, with the name of the connection that the run reviews.
 - Each active rule is a check. A rule with no findings is one passing test case.
 - Each finding is a test case. It is a failure only at or above `--fail-on`. Below that level it passes, and its text is in `system-out`. So the report and the exit code always agree.
 - A finding that the suppression file accepts is a skipped test case.
@@ -102,7 +102,7 @@ jobs:
       CACHE_STORE: array
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -211,11 +211,11 @@ An entry names a finding by its rule code, table and column. The connection name
 
 ### Generate the file
 
-`--generate-suppressions` accepts every finding of a normal run, with your preset, rules and ignore patterns from config. It prints what it accepted for each severity, and how many old entries it removed because the schema no longer produces them. It exits `0`.
+`--generate-suppressions` accepts every finding of a normal run, with your preset, rules and ignore patterns from config. It prints what it accepted for each severity, and how many old entries it removed because the schema no longer produces them. It exits `0` when it writes the file. It exits `2` when suppressions are turned off (`doctor.suppressions` is `null`), or when it cannot write the file.
 
-- **It replaces the entries for its driver.** Entries for another driver stay as they are.
+- **It replaces the entries for its driver.** Entries for another driver, and entries for another connection, stay as they are.
 - **It keeps the entries that the config only hides**, for example a rule outside the preset or a rule that is turned off. Those findings are not fixed, so removing them would fail the build when the config changes back.
-- **It refuses `--table`, `--only`, `--skip` and `--preset`**, and any `--format` other than `console`, and exits `2`. The file must match what your normal runs report, so set the preset in config.
+- **It refuses `--table`, `--only`, `--skip`, `--preset` and `--review-suppressions`**, and any `--format` other than `console`, and exits `2`. The file must match what your normal runs report, so set the preset in config.
 
 ### Normal runs
 
@@ -225,7 +225,7 @@ A finding that the file accepts does not fail the run and is not in the list. It
 | --- | --- |
 | `console` | `Suppressed: N accepted by the suppression file, M removed by ignore patterns.` |
 | `json` | `summary.suppressed` and `summary.ignored` |
-| `github` | A last line with the same two counts |
+| `github` | A line after the annotations with the same two counts |
 | `junit` | A skipped test case for each accepted finding |
 | Health panel | A note that says how many findings are accepted and not listed |
 | MCP `get_structural_review` | A `note` that says the accepted findings still exist in the schema |
@@ -241,13 +241,13 @@ Without a suppression file, every output is the same as in v1.16.1, so a committ
 - **stale**: nothing produces it any more. Remove it, or generate the file again.
 - **not compared**: the entry is for another driver or another connection.
 
-It exits `1` only when an entry is stale, and `--fail-on` has no effect on it. You can run it in CI.
+It exits `1` only when an entry is stale, and `--fail-on` has no effect on it. You can run it in CI. When there is no file, it says that there is nothing to review and exits `0`. It exits `2` when suppressions are turned off, and when you use it with `--generate-suppressions` or with a `--format` other than `console`.
 
 **Run `--review-suppressions` after you upgrade Truss.** A minor release can change the table or the column that a rule reports. A patch release never does.
 
 ### A malformed file
 
-Truss never reads a malformed file as an empty file. `truss:doctor` and `truss:export --format=html` stop with exit code `2`, and give the path and the reason. The dashboard and the MCP review show every finding, and say that the file could not be read. They also write one warning to the application log for each version of the file.
+Truss never reads a malformed file as an empty file. `truss:doctor` and `truss:export --format=html` stop with exit code `2`, and give the path and the reason. The dashboard and the MCP review show every finding, and say that the file could not be read. They also write a warning to the application log, at most once an hour for each version of the file. On a cache store that cannot keep values, for example the `null` store, they write the warning on every load.
 
 ### Ignore patterns and suppressions
 

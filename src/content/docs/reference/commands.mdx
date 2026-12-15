@@ -106,7 +106,7 @@ php artisan truss:doctor --generate-suppressions
 php artisan truss:doctor --review-suppressions
 ```
 
-`--generate-suppressions` writes every current finding to the suppression file (`doctor.suppressions`, default `truss-doctor-ignore.json`) and exits `0`. It refuses `--table`, `--only`, `--skip`, `--preset` and any `--format` other than `console`. `--review-suppressions` reports each entry as live, inactive, stale or not compared, and exits `1` only when an entry is stale. See [In CI](/guides/schema-doctor/#in-ci) and [Accepting known findings](/guides/schema-doctor/#accepting-known-findings).
+`--generate-suppressions` writes every current finding to the suppression file (`doctor.suppressions`, default `truss-doctor-ignore.json`) and exits `0`. It exits `2` when suppressions are turned off or the file cannot be written. `--review-suppressions` reports each entry as live, inactive, stale or not compared, and exits `1` only when an entry is stale. It exits `2` when suppressions are turned off. Both options exit `2` with any `--format` other than `console`, and when you use them together. `--generate-suppressions` also refuses `--table`, `--only`, `--skip` and `--preset`. See [In CI](/guides/schema-doctor/#in-ci) and [Accepting known findings](/guides/schema-doctor/#accepting-known-findings).
 
 ## `mcp:start`
 
