@@ -28,6 +28,231 @@ php artisan truss:doctor --preset=strict --fail-on=warning
 
 So a migration that introduces a problem can fail the build. Point a commit hook or a CI step at it and a new unindexed foreign key stops being something you find in production.
 
+`--format` takes `console` (the default), `json`, `github` or `junit`. The exit code is the same in every format. The `github` and `junit` formats are for CI.
+
+## In CI
+
+**Run the doctor in CI on the same database driver as production.** Findings differ by driver. For example, a foreign key with no index is an error on PostgreSQL and SQLite, and only info on MySQL and MariaDB. SQLite in CI checks a schema that production does not have. **Generate the [suppression file](#accepting-known-findings) where CI runs**, for the same reason.
+
+Two formats put the findings where a CI system shows problems:
+
+```bash
+php artisan truss:doctor --format=github   # GitHub Actions annotations, plus the job summary
+php artisan truss:doctor --format=junit    # JUnit XML for a CI test report
+```
+
+### `--format=github`
+
+Writes one GitHub Actions annotation for each finding. An `error` finding is an error annotation, a `warning` finding is a warning annotation, and an `info` finding is a notice. The annotations show on the workflow run and in the pull request checks. An annotation names no file and no line, because a schema finding has neither.
+
+GitHub documents a limit of 10 error annotations and 10 warning annotations in each step. When a run has more than 10 findings of one severity, the output ends with a plain line that gives the real counts.
+
+Inside GitHub Actions, where `GITHUB_STEP_SUMMARY` is set, every finding also goes to the job summary as a table. The annotation limit does not apply to the job summary. Truss stops the table before GitHub's 1 MiB summary limit, and then says to run `--format=console` for the full list. No other format writes the job summary. If Truss cannot write the summary, it prints a warning and the exit code does not change.
+
+### `--format=junit`
+
+Writes a JUnit XML report, which CI systems can show as a test report:
+
+- One test suite for each connection, with the connection name.
+- Each active rule is a check. A rule with no findings is one passing test case.
+- Each finding is a test case. It is a failure only at or above `--fail-on`. Below that level it passes, and its text is in `system-out`. So the report and the exit code always agree.
+- A finding that the suppression file accepts is a skipped test case.
+
+The report needs no PHP XML extension. Write it to a file for your CI system to collect:
+
+```bash
+php artisan truss:doctor --format=junit > truss-doctor.xml
+```
+
+### GitHub Actions
+
+This workflow runs the doctor against PostgreSQL in a service container. Use the database image and version that production runs, and the PDO extension for it.
+
+```yaml
+name: Schema doctor
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: app
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: app
+      DB_USERNAME: app
+      DB_PASSWORD: secret
+      CACHE_STORE: array
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql
+
+      - run: composer install --no-interaction --prefer-dist
+      - run: php artisan migrate --force
+
+      - name: Schema doctor
+        if: github.event_name != 'workflow_dispatch'
+        run: php artisan truss:doctor --format=github
+
+      - name: Accept the current findings
+        if: github.event_name == 'workflow_dispatch'
+        run: php artisan truss:doctor --generate-suppressions
+
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: truss-doctor-ignore
+          path: truss-doctor-ignore.json
+```
+
+On a push or a pull request, the job runs the doctor. To generate the suppression file, run the workflow by hand from the **Actions** tab. Then download the `truss-doctor-ignore` artifact and commit `truss-doctor-ignore.json` at the application root.
+
+`CACHE_STORE: array` makes Truss read the structure live after the migrations, with no cache table to set up.
+
+### GitLab CI
+
+This pipeline writes the JUnit XML report to a file and publishes it with `artifacts:reports:junit`. It also runs against PostgreSQL in a service container.
+
+```yaml
+.truss-doctor:
+  image: php:8.4-cli
+  services:
+    - postgres:17
+  variables:
+    POSTGRES_DB: app
+    POSTGRES_USER: app
+    POSTGRES_PASSWORD: secret
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_DATABASE: app
+    DB_USERNAME: app
+    DB_PASSWORD: secret
+    CACHE_STORE: array
+  before_script:
+    - apt-get update && apt-get install -y git unzip libpq-dev
+    - docker-php-ext-install pdo_pgsql
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --prefer-dist
+    - php artisan migrate --force
+
+schema-doctor:
+  extends: .truss-doctor
+  script:
+    - php artisan truss:doctor --format=junit > truss-doctor.xml
+  artifacts:
+    when: always
+    reports:
+      junit: truss-doctor.xml
+
+schema-doctor-suppressions:
+  extends: .truss-doctor
+  when: manual
+  script:
+    - php artisan truss:doctor --generate-suppressions
+  artifacts:
+    paths:
+      - truss-doctor-ignore.json
+```
+
+`when: always` keeps the report when the doctor fails the job, which is when you need it. To generate the suppression file, start the `schema-doctor-suppressions` job by hand. Then download its artifact and commit `truss-doctor-ignore.json` at the application root.
+
+## Accepting known findings
+
+On an existing schema, the doctor can fail on the first day. To adopt it without fixing everything first, accept the current findings and fail only on new ones:
+
+```bash
+php artisan truss:doctor --generate-suppressions   # writes truss-doctor-ignore.json; commit it
+php artisan truss:doctor                           # accepted findings no longer fail the run
+php artisan truss:doctor --review-suppressions     # exits 1 when an entry is stale
+```
+
+### The suppression file
+
+`--generate-suppressions` writes `truss-doctor-ignore.json` in the application root:
+
+```json
+{
+    "truss_version": "v1.17.0",
+    "suppressions": [
+        {
+            "code": "TRUSS-IDX-001",
+            "table": "orders",
+            "column": "customer_id",
+            "driver": "pgsql"
+        }
+    ]
+}
+```
+
+An entry names a finding by its rule code, table and column. The connection name is not part of the match, so one file works under any connection name, for example `pgsql` on your computer and `testing` in CI. **An entry records its driver and applies only on that driver**, because findings differ by driver. In an application with more than one connection under `truss.connections`, an entry also records its connection.
+
+### Generate the file
+
+`--generate-suppressions` accepts every finding of a normal run, with your preset, rules and ignore patterns from config. It prints what it accepted for each severity, and how many old entries it removed because the schema no longer produces them. It exits `0`.
+
+- **It replaces the entries for its driver.** Entries for another driver stay as they are.
+- **It keeps the entries that the config only hides**, for example a rule outside the preset or a rule that is turned off. Those findings are not fixed, so removing them would fail the build when the config changes back.
+- **It refuses `--table`, `--only`, `--skip` and `--preset`**, and any `--format` other than `console`, and exits `2`. The file must match what your normal runs report, so set the preset in config.
+
+### Normal runs
+
+A finding that the file accepts does not fail the run and is not in the list. It does not disappear: every output counts it.
+
+| Output | What it shows |
+| --- | --- |
+| `console` | `Suppressed: N accepted by the suppression file, M removed by ignore patterns.` |
+| `json` | `summary.suppressed` and `summary.ignored` |
+| `github` | A last line with the same two counts |
+| `junit` | A skipped test case for each accepted finding |
+| Health panel | A note that says how many findings are accepted and not listed |
+| MCP `get_structural_review` | A `note` that says the accepted findings still exist in the schema |
+
+Without a suppression file, every output is the same as in v1.16.1, so a committed HTML export still passes `truss:export --check`.
+
+### Review the file
+
+`--review-suppressions` runs every rule on every table, with no preset, no ignore pattern and no filter. Then it reports each entry as one of these:
+
+- **live**: a finding still matches it.
+- **inactive**: the rule is turned off or outside the preset, the table is excluded, or an ignore pattern covers the finding.
+- **stale**: nothing produces it any more. Remove it, or generate the file again.
+- **not compared**: the entry is for another driver or another connection.
+
+It exits `1` only when an entry is stale, and `--fail-on` has no effect on it. You can run it in CI.
+
+**Run `--review-suppressions` after you upgrade Truss.** A minor release can change the table or the column that a rule reports. A patch release never does.
+
+### A malformed file
+
+Truss never reads a malformed file as an empty file. `truss:doctor` and `truss:export --format=html` stop with exit code `2`, and give the path and the reason. The dashboard and the MCP review show every finding, and say that the file could not be read. They also write one warning to the application log for each version of the file.
+
+### Ignore patterns and suppressions
+
+`doctor.ignore` is a policy: a pattern for every match, for example every `audit_*` table. A suppression is one accepted finding. You can use both. When a suppression file is loaded, the output counts both.
+
 ## Presets and confidence
 
 Every rule declares a **confidence** (high or heuristic) that is kept separate from its severity. High-confidence rules are certain from the structure alone (a table genuinely has no primary key). Heuristic rules are name-based guesses (a `*_id` column that looks like a foreign key but has none, a column called `price` stored as a float): often right, sometimes a deliberate choice.
@@ -47,6 +272,8 @@ A rule can adapt to the database driver. The clearest case is a foreign key with
 The dashboard shows the same findings the command does, under the name **Health** (there is no "doctor" button; the heart icon is it). Open the dashboard (`php artisan truss:open`) and the heart button in the toolbar opens a **Health** panel that lists them grouped by table, with the heuristic ones marked as such. Click a table to focus the diagram on it; click the button again to close.
 
 You do not have to open the panel to know something is wrong: every table with a finding carries a small severity badge on the diagram, and the offending **column** is marked on the table itself. Click a marked column to read the finding for that field. The panel can be maximized when a report gets long.
+
+When the [suppression file](#accepting-known-findings) accepts findings, the panel says how many and does not list them. When the file cannot be read, the panel shows every finding and says so.
 
 Two switches under `doctor` in `config/truss.php` control the dashboard side:
 
@@ -83,8 +310,11 @@ Everything lives under `doctor` in `config/truss.php`:
     'exclude' => [],                                    // extra tables, on top of excluded_tables
     'dashboard' => (bool) env('TRUSS_DOCTOR_DASHBOARD', true),
     'flag_tables' => (bool) env('TRUSS_DOCTOR_FLAG_TABLES', true),
+    'suppressions' => env('TRUSS_DOCTOR_SUPPRESSIONS', 'truss-doctor-ignore.json'),
 ],
 ```
+
+`suppressions` is the [suppression file](#accepting-known-findings). A relative path is read from the application root. Set it to `null` to read no file. A config that you published before v1.17 has no `suppressions` key, and then Truss reads the default file.
 
 See the [configuration reference](/reference/configuration/) for the full key list.
 
@@ -169,6 +399,8 @@ Use these codes in `doctor.rules` (to enable, disable, or re-severity a rule) an
 ## Upgrading, and a changed rule
 
 Rules are calibrated against real schemas, so a release can change what the doctor reports on a database nobody touched. The first run after an upgrade is the one to read carefully: a smaller report is usually Truss having got quieter, not your schema having improved.
+
+**If you commit a suppression file, run `truss:doctor --review-suppressions` after every upgrade.** A minor release can change the table or the column that a rule reports, and then an entry no longer matches its finding. A patch release never makes this change. The release notes name each rule that changes.
 
 **v1.16 added three rules.** `TRUSS-INT-004` and `TRUSS-INT-008` are high confidence, so they run under the default `recommended` preset. `TRUSS-INT-008` is an `error`, so a CI job on `--fail-on=error` can go red on a schema nobody has touched, on MySQL up to 8.3, MariaDB or SQLite. `TRUSS-INT-004` is a `warning`, so it fails a job only on `--fail-on=warning` or `info`. `TRUSS-TYP-009` is heuristic and runs only under `strict`.
 

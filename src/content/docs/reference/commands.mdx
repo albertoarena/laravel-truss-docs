@@ -92,7 +92,21 @@ php artisan truss:doctor --connection=mysql --format=json
 php artisan truss:doctor --preset=strict --fail-on=warning
 ```
 
-Options: `--connection`, `--table`, `--only` / `--skip` (by category), `--preset` (`recommended` / `strict` / `none`), `--format` (`console` / `json`), and `--fail-on` (`error` / `warning` / `info` / `never`). Exit codes are `0` (clean), `1` (a finding at or above the fail level), and `2` (a bad option or a snapshot error). See the [Schema doctor guide](/guides/schema-doctor/) for presets, confidence, and the dashboard panel.
+Options: `--connection`, `--table`, `--only` / `--skip` (by category), `--preset` (`recommended` / `strict` / `none`), `--format` (`console` / `json` / `github` / `junit`), and `--fail-on` (`error` / `warning` / `info` / `never`). Exit codes are `0` (clean), `1` (a finding at or above the fail level), and `2` (a bad option, a snapshot error, or a malformed suppression file). See the [Schema doctor guide](/guides/schema-doctor/) for presets, confidence, and the dashboard panel.
+
+```bash
+# GitHub Actions annotations, plus the job summary
+php artisan truss:doctor --format=github
+
+# JUnit XML for a CI test report
+php artisan truss:doctor --format=junit > truss-doctor.xml
+
+# Accept the current findings, then check the file for stale entries
+php artisan truss:doctor --generate-suppressions
+php artisan truss:doctor --review-suppressions
+```
+
+`--generate-suppressions` writes every current finding to the suppression file (`doctor.suppressions`, default `truss-doctor-ignore.json`) and exits `0`. It refuses `--table`, `--only`, `--skip`, `--preset` and any `--format` other than `console`. `--review-suppressions` reports each entry as live, inactive, stale or not compared, and exits `1` only when an entry is stale. See [In CI](/guides/schema-doctor/#in-ci) and [Accepting known findings](/guides/schema-doctor/#accepting-known-findings).
 
 ## `mcp:start`
 

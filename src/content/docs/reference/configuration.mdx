@@ -46,6 +46,7 @@ Every key has a sensible default and, where relevant, an `env()` override.
 | `doctor.exclude` | | `[]` | Extra tables to skip, on top of `excluded_tables` |
 | `doctor.dashboard` | `TRUSS_DOCTOR_DASHBOARD` | `true` | Show the doctor findings in the dashboard "Health" panel |
 | `doctor.flag_tables` | `TRUSS_DOCTOR_FLAG_TABLES` | `true` | Badge tables with findings on the diagram even when the panel is closed |
+| `doctor.suppressions` | `TRUSS_DOCTOR_SUPPRESSIONS` | `truss-doctor-ignore.json` | The file of accepted findings, relative to the application root. `null` reads no file |
 
 ## Notes on individual keys
 
@@ -123,6 +124,8 @@ Control the schema diff feature. `diff.enabled` (default `true`) is the master s
 ### `doctor.*`
 
 Control the [schema doctor](/guides/schema-doctor/). `doctor.preset` picks which rules run (`recommended` runs high-confidence rules only, `strict` runs everything, `none` runs nothing but what you enable). `doctor.rules` overrides individual rules by code (disable, enable a heuristic, or change a severity), and `doctor.ignore` silences known cases with fnmatch patterns on a table or `table.column`. `doctor.fail_on` sets the severity at or above which `truss:doctor` exits non-zero, and `doctor.exclude` adds tables to skip on top of `excluded_tables`. The last two are the dashboard side: `doctor.dashboard` shows the "Health" panel (when `false`, the dashboard receives no findings and the CLI is untouched), and `doctor.flag_tables` badges tables with findings on the diagram even when the panel is closed.
+
+`doctor.suppressions` is the [suppression file](/guides/schema-doctor/#accepting-known-findings) that `truss:doctor --generate-suppressions` writes. A finding in the file does not fail the build, and every report still counts it. A relative path is read from the application root, and `null` reads no file. A config published before v1.17 has no such key, and then Truss reads the default file. `doctor.ignore` is a different thing: a pattern for every match, where a suppression is one accepted finding.
 
 ## Content-Security-Policy
 

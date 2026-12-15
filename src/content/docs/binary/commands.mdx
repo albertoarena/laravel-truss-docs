@@ -12,7 +12,7 @@ The binary has four commands. Every one reads the database named by `TRUSS_DSN`,
 | [`truss doctor`](#truss-doctor) | Review the structure for problems |
 | [`truss diff`](#truss-diff) | Compare **two live databases** |
 
-The text exports and the doctor's report are **byte-identical** to the artisan commands run against the same database, because both call one implementation. What you learn on the [artisan commands](/reference/commands/) page applies here.
+The text exports and the doctor's report are **byte-identical** to the artisan commands run against the same database, because both call one implementation. The one exception is the JUnit XML suite name: it is the connection name, and the binary's connection is always `truss`. What you learn on the [artisan commands](/reference/commands/) page applies here.
 
 ## Connection strings
 
@@ -59,7 +59,7 @@ The same as the artisan commands, which is what makes the binary safe to put in 
 | --- | --- |
 | `0` | Clean: the command ran and found nothing to fail on |
 | `1` | `doctor` found something at the `--fail-on` level, or `export --check` found drift |
-| `2` | **Anything else**: a bad connection string, an unreachable host, a refused user name or password, a database name the server does not have, a SQLite file that is not there, a schema that cannot be read, an unknown command or option, a PHP older than 8.2 |
+| `2` | **Anything else**: a bad connection string, an unreachable host, a refused user name or password, a database name the server does not have, a SQLite file that is not there, a schema that cannot be read, a malformed suppression file, an unknown command or option, a PHP older than 8.2 |
 
 A `2` never means your schema has a problem. An unreachable host can never be mistaken for a schema with findings, so a CI step that fails on `1` and on `2` tells you which it was.
 
@@ -96,6 +96,7 @@ truss export --format=html --output=schema.html
 | `--mermaid` | `html` only: `inline` (self-contained, the default) or `cdn` (a small file that needs a network to render) |
 | `--output` | Write to this file instead of stdout. Required for `html` |
 | `--check` | Compare against `--output` and exit `1` if it would change. Writes nothing |
+| `--suppressions` | `html` only: the doctor [suppression file](/guides/schema-doctor/#accepting-known-findings) for the health panel. The default is `truss-doctor-ignore.json` in the working directory |
 
 `--check` is the drift check for CI: commit an export, and the build fails when the database no longer matches it.
 
@@ -111,6 +112,9 @@ Reviews the structure for problems: integrity, indexing and column types. It is 
 truss doctor
 truss doctor --preset=strict --fail-on=warning
 truss doctor --table=orders --format=json
+truss doctor --format=github
+truss doctor --format=junit > truss-doctor.xml
+truss doctor --generate-suppressions
 ```
 
 | Option | |
@@ -119,8 +123,13 @@ truss doctor --table=orders --format=json
 | `--only` | Only these categories, comma-separated: `integrity`, `index`, `type` |
 | `--skip` | Skip these categories, comma-separated |
 | `--preset` | `recommended` (the default), `strict` or `none` |
-| `--format` | `console` (the default) or `json` |
+| `--format` | `console` (the default), `json`, `github` or `junit`. See [In CI](/guides/schema-doctor/#in-ci) |
 | `--fail-on` | The lowest severity that exits `1`: `error` (the default), `warning`, `info` or `never` |
+| `--suppressions` | The [suppression file](/guides/schema-doctor/#accepting-known-findings). The default is `truss-doctor-ignore.json` in the working directory |
+| `--generate-suppressions` | Accept every current finding in the suppression file, and exit `0` |
+| `--review-suppressions` | Report each entry as live, inactive, stale or not compared. Exit `1` only when an entry is stale |
+
+The suppression file works as it does with artisan. An entry matches a finding by rule code, table and column, and not by connection name. It records its driver and applies only on that driver. The binary never records a connection in an entry. A malformed file stops `truss doctor` and `truss export --format=html` with exit code `2`.
 
 ## `truss diff`
 
