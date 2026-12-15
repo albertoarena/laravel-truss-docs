@@ -137,23 +137,27 @@ describe('roadmap data', () => {
     expect(picker.issueUrl).toBe('https://github.com/albertoarena/laravel-truss/issues/39')
   })
 
-  it('splits the remaining schema doctor work into rules and CI formats', () => {
-    // One card promised both halves in one release. The rules have a plan and a
-    // slot; the CI formats have neither, so committing to both together makes
-    // the rules release read as a half delivery on the day it ships.
+  it('ships the doctor CI formats in v1.17.0, leaving more rules approved and PR comments exploring', () => {
+    // The CI formats shipped as annotations, JUnit XML and a suppression file.
+    // Pull request comments were not built and stay a concept under Exploring.
+    // The since-baseline run was cut and is on no card.
     const followUps = ALL.filter((i) => /doctor/i.test(i.title) && i.status !== 'shipped')
-    expect(followUps, 'two follow-up doctor cards').toHaveLength(2)
-
-    const rules = followUps.find((i) => /rule/i.test(i.title))
-    expect(rules, 'rules card exists').toBeTruthy()
-    expect(rules.status).toBe('approved')
-    // Codes above the shipped thirteen are not published anywhere yet, and a
+    expect(followUps.map((i) => [i.title, i.status])).toEqual([
+      ['Schema doctor: more rules', 'approved'],
+      ['Schema doctor: pull request comments', 'exploring'],
+    ])
+    // Codes above the shipped rules are not published anywhere yet, and a
     // roadmap card is a publication. Naming them here would lock them.
-    expect(rules.blurb, 'rules card publishes no rule codes').not.toMatch(/TRUSS-[A-Z]+-\d+/)
+    expect(followUps[0].blurb, 'rules card publishes no rule codes').not.toMatch(/TRUSS-[A-Z]+-\d+/)
+    expect(followUps[1].blurb, 'the cut baseline idea is on no card').not.toMatch(/migration adds|baseline/i)
 
-    const formats = followUps.find((i) => /CI/.test(i.title))
-    expect(formats, 'CI formats card exists').toBeTruthy()
-    expect(formats.status).toBe('exploring')
+    const formats = ALL.find((i) => i.title === 'Schema doctor: CI formats')
+    expect(formats.status).toBe('shipped')
+    expect(formats.version).toBe('v1.17.0')
+    expect(formats.blurb).toMatch(/GitHub Actions/)
+    expect(formats.blurb).toMatch(/JUnit XML/)
+    expect(formats.blurb).toMatch(/suppression file/)
+    expect(formats.blurb, 'no claims about cut or unverified work').not.toMatch(/pull request|migration adds|baseline|GitLab/i)
   })
 
   it('files the self-contained HTML export as shipped in v1.14.0', () => {
@@ -204,10 +208,10 @@ describe('roadmap data', () => {
     expect(mermaid.issueUrl).toBe('https://github.com/albertoarena/laravel-truss/issues/94')
   })
 
-  it('files the v1.16.1 cards first among shipped, ahead of v1.16.0', () => {
+  it('files the v1.17.0 card first among shipped, then v1.16.1, ahead of v1.16.0', () => {
     const shipped = SECTIONS.find((s) => s.status === 'shipped').items
-    expect(shipped.slice(0, 2).map((i) => i.version)).toEqual(['v1.16.1', 'v1.16.1'])
-    expect(shipped[2].version).toBe('v1.16.0')
+    expect(shipped.slice(0, 3).map((i) => i.version)).toEqual(['v1.17.0', 'v1.16.1', 'v1.16.1'])
+    expect(shipped[3].version).toBe('v1.16.0')
   })
 
   it('splits large-schema navigation: the Cmd-K jump shipped in v1.16.1, the rest still exploring', () => {
