@@ -58,6 +58,13 @@ export const SECTIONS: RoadmapSection[] = [
     blurb: 'Recent releases. The project moves.',
     items: [
       {
+        title: 'Schema doctor: CI formats',
+        status: 'shipped',
+        version: 'v1.17.0',
+        blurb:
+          'Doctor findings show as GitHub Actions annotations, with a job summary, or as a JUnit XML report. A committed suppression file accepts known findings, so CI fails on new ones, and a review finds stale entries.',
+      },
+      {
         title: 'Cmd-K keyboard shortcut',
         status: 'shipped',
         version: 'v1.16.1',
@@ -279,10 +286,10 @@ export const SECTIONS: RoadmapSection[] = [
           'Measure what the keyboard work did not cover, such as contrast inside the diagram, fix what fails, then publish an honest statement of what is supported and how to report a problem.',
       },
       {
-        title: 'Schema doctor: CI formats',
+        title: 'Schema doctor: pull request comments',
         status: 'exploring',
         blurb:
-          'Show doctor findings as comments on the pull request instead of lines in a log, and report only the problems a new migration adds.',
+          'Post the doctor findings as a comment on the pull request, so a reviewer sees them next to the change.',
       },
       {
         title: 'Eloquent relations as a schema source',
