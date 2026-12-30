@@ -88,7 +88,7 @@ That is the schema review that used to need a screen share. Attach it to a pull 
 
 Everything it needs, which is why it is around 3.6 MB: your structure, the stylesheet, the fonts, and a copy of Mermaid. The diagram is drawn in the browser from an embedded snapshot, exactly as the dashboard draws it, because it is the same code.
 
-The [structure health](/guides/schema-doctor/) findings ride along too, so a reviewer sees the same flags you do. One consequence worth knowing: a Truss upgrade that changes a doctor rule changes the file, so a committed export can report drift under `--check` on an upgrade rather than on a schema change.
+The [structure health](/guides/schema-doctor/) findings ride along too, so a reviewer sees the same flags you do. One consequence worth knowing: the file embeds the viewer as well as the doctor findings, so a Truss upgrade can move it even when your schema has not changed. A committed export can then report drift under `--check`: regenerate it after upgrading.
 
 ### A smaller file, at a price
 
